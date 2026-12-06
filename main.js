@@ -1,7 +1,7 @@
 window.addEventListener('error', e => {
   document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:12px;z-index:99999;background:#200;color:#fbb;padding:12px;border-radius:8px;white-space:pre-wrap;font:12px monospace">JS ERR: ${e.message}\n${e.filename}:${e.lineno}</pre>`);
 });
-import init, { SceneEngine } from './pkg/lily_wasm.js?v=41';
+import init, { SceneEngine } from './pkg/lily_wasm.js?v=42';
 
 const TAU = Math.PI * 2;
 const SECRET_AY = 0.42;
@@ -523,23 +523,28 @@ void main() {
       float fallRate = aVec.z;
       vec3 rel = p - aCenter;
       float ang = uT * spinRate + ps * 24.0;
-      float tilt = sin(uT * 0.36 + ps * 17.0) * 0.26;
+      float flutter = sin(uT * 0.95 + ps * 19.0) * 0.34;
       float ca = cos(ang), sa = sin(ang);
-      float ct = cos(tilt), st = sin(tilt);
-      vec3 r1 = vec3(rel.x, rel.y * ct - rel.z * st, rel.y * st + rel.z * ct);
+      float cf = cos(flutter), sf = sin(flutter);
+      vec3 r1 = vec3(rel.x * cf - rel.y * sf, rel.x * sf + rel.y * cf, rel.z);
       vec3 rotRel = vec3(r1.x * ca - r1.z * sa, r1.y, r1.x * sa + r1.z * ca);
       float minPetY = WATER_Y + 0.08;
       float spanY = 3.10 - minPetY;
-      float rawY = aCenter.y + rotRel.y - (uT * fallRate + ps * 6.0);
+      float fallDist = uT * fallRate + ps * 6.0;
+      float rawY = aCenter.y + rotRel.y - fallDist;
       float wrappedY = minPetY + mod(rawY - minPetY, spanY);
+      // Gentle pendulum leaf-glide + subtle diagonal breeze
+      float pendulum = sin(uT * 0.85 + ps * 23.0) * 0.14;
       vec3 breeze = vec3(
-        sin(uT * 0.11 + ps * 19.0) * 0.18 + cos(uT * 0.07 + ps * 11.0) * 0.08,
+        pendulum + sin(uT * 0.12 + ps * 19.0) * 0.22,
         0.0,
-        cos(uT * 0.10 + ps * 17.0) * 0.16 + sin(uT * 0.06 + ps * 13.0) * 0.07
+        cos(uT * 0.78 + ps * 17.0) * 0.11 + cos(uT * 0.10 + ps * 13.0) * 0.18
       );
       p = vec3(aCenter.x + rotRel.x + breeze.x, wrappedY, aCenter.z + rotRel.z + breeze.z);
-      baseGlow += 0.08 * (0.45 + 0.55 * openT);
-      a *= (0.24 + 0.52 * openT);
+      col = mix(col, vec3(1.0, 0.92, 0.96), 0.38);
+      baseGlow = 0.015;
+      sz = 0.82;
+      a *= (0.18 + 0.36 * openT);
     } else {
       p = morphRibbon(p, aVec, partType, u, openT, grandT) + uHover;
       p += 0.011 * flow(p * 1.2, uT * 0.75);
@@ -582,10 +587,10 @@ void main() {
         );
         p = cNow - fwd * (trailLag * u2.w) + vec3(aPos.x, aPos.y, 0.0) + drift;
       } else {
-        vec3 lp = aPos;
+        vec3 lp = aPos * 1.22;
         if (wingRole > 0.5) {
           float side = (lp.x >= 0.0) ? 1.0 : -1.0;
-          float hinge = 0.042 * S;
+          float hinge = 0.042 * S * 1.22;
           float span = max(0.0, abs(lp.x) - hinge);
           float lag = (wingRole > 1.25) ? -0.32 : 0.0;
           float phase = u0.w + lag;
@@ -595,13 +600,20 @@ void main() {
           float ct = cos(theta), st = sin(theta);
           lp.x = side * (hinge + span * ct - lp.z * st);
           lp.z = span * st + lp.z * ct;
+          // Iridescent celestial cyan-gold wing contrast against pink lilies & pale sakura
+          float spanFrac = clamp(span / max(0.01, S * 0.85), 0.0, 1.0);
+          vec3 jewelWing = mix(vec3(0.42, 0.90, 1.0), vec3(1.0, 0.86, 0.48), spanFrac * 0.65);
+          col = mix(col, jewelWing, 0.58);
+        } else {
+          // Warm golden-amber glowing thorax & antennae
+          col = vec3(1.0, 0.84, 0.42);
         }
         p = cNow + right * lp.x + fwd * lp.y + up * lp.z;
       }
-      baseGlow = aVec.z + 0.10 * sin(uT * 2.8 + s * 37.0);
-      sz = aMeta.y;
+      baseGlow = aVec.z + 0.24 + 0.10 * sin(uT * 2.8 + s * 37.0);
+      sz = aMeta.y * 1.14;
       float bVis = uBloomC.w * ((group > 0.5) ? uBloomB.z : 1.0);
-      a = uAlpha * bVis * (0.88 + 0.12 * sin(uT * 2.5 + s * 31.0));
+      a = uAlpha * bVis;
     }
   } else if (partType < 10.95) {
     if (partType < 9.5) {
