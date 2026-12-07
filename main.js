@@ -1,7 +1,7 @@
 window.addEventListener('error', e => {
   document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:12px;z-index:99999;background:#200;color:#fbb;padding:12px;border-radius:8px;white-space:pre-wrap;font:12px monospace">JS ERR: ${e.message}\n${e.filename}:${e.lineno}</pre>`);
 });
-import init, { SceneEngine } from './pkg/lily_wasm.js?v=44';
+import init, { SceneEngine } from './pkg/lily_wasm.js?v=45';
 
 const TAU = Math.PI * 2;
 const SECRET_AY = 0.42;
@@ -29,7 +29,7 @@ function showLoader() {
       background: #000000;
       overflow: hidden;
       opacity: 1;
-      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1);
       user-select: none; -webkit-user-select: none;
     }
     #lily-confetti-cvs {
@@ -47,14 +47,14 @@ function showLoader() {
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 28px;
       opacity: 0;
-      transform: translateY(14px) scale(0.96);
-      filter: blur(4px);
+      transform: translateY(16px) scale(0.96);
+      filter: blur(5px);
       transition:
-        opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.3s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.2s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
     .lily-bday-slide.active {
@@ -64,11 +64,11 @@ function showLoader() {
     }
     .lily-bday-slide.exit {
       opacity: 0;
-      transform: translateY(-12px) scale(1.02);
-      filter: blur(4px);
+      transform: translateY(-14px) scale(1.02);
+      filter: blur(5px);
     }
     .lily-s1-title {
-      font: 900 clamp(34px, 9.2vw, 68px)/1.05 'Archivo Black', 'Arial Black', Impact, sans-serif;
+      font: 900 clamp(34px, 9.2vw, 68px)/1.06 'Archivo Black', 'Arial Black', Impact, sans-serif;
       color: #ffffff;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -79,13 +79,20 @@ function showLoader() {
       color: #ff6fa5;
       text-shadow: 0 0 32px rgba(255, 77, 141, 0.65);
     }
-    .lily-s2-title {
-      font: 900 clamp(22px, 5.8vw, 42px)/1.22 'Archivo Black', 'Arial Black', Impact, sans-serif;
-      color: rgba(255, 255, 255, 0.92);
-      letter-spacing: 0.05em;
+    .lily-s2-kicker {
+      font: 900 clamp(10px, 2.5vw, 12px)/1 'Archivo Black', 'Arial Black', sans-serif;
+      color: #ff85b3;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      max-width: 18ch;
-      text-shadow: 0 0 24px rgba(255, 214, 165, 0.25);
+      margin-bottom: 14px;
+    }
+    .lily-s2-title {
+      font: 900 clamp(22px, 5.8vw, 42px)/1.25 'Archivo Black', 'Arial Black', Impact, sans-serif;
+      color: rgba(255, 255, 255, 0.94);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      max-width: 17ch;
+      text-shadow: 0 0 26px rgba(255, 214, 165, 0.28);
     }
     .lily-s3-pill {
       display: inline-block;
@@ -121,14 +128,70 @@ function showLoader() {
     }
     .lily-s3-sub {
       margin-top: 20px;
-      font: 900 clamp(11px, 2.8vw, 14px)/1.3 'Archivo Black', 'Arial Black', sans-serif;
-      color: rgba(255, 240, 246, 0.82);
+      font: 900 clamp(11px, 2.8vw, 14px)/1.35 'Archivo Black', 'Arial Black', sans-serif;
+      color: rgba(255, 240, 246, 0.85);
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
+    .lily-s4-pill {
+      display: inline-block;
+      background: rgba(255, 209, 102, 0.14);
+      color: #ffd166;
+      border: 1.5px solid rgba(255, 209, 102, 0.55);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font: 900 clamp(10px, 2.5vw, 11.5px)/1 'Archivo Black', 'Arial Black', sans-serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .lily-s4-title {
+      font: 900 clamp(22px, 5.8vw, 40px)/1.2 'Archivo Black', 'Arial Black', Impact, sans-serif;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      max-width: 17ch;
+    }
+    .lily-s4-clue {
+      margin-top: 16px;
+      font: 900 clamp(11.5px, 3vw, 14px)/1.45 'Archivo Black', 'Arial Black', sans-serif;
+      color: #ff85b3;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      max-width: 26ch;
+      text-shadow: 0 0 20px rgba(255, 77, 141, 0.45);
+    }
+    #lily-explore-whisper {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 25;
+      width: max-content;
+      max-width: 90vw;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(10, 14, 22, 0.66);
+      border: 1px solid rgba(255, 209, 102, 0.32);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: rgba(255, 246, 238, 0.92);
+      font: 700 10.5px/1.3 'Archivo Black', -apple-system, sans-serif;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    #lily-explore-whisper.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0px);
+    }
     .bloom-dock {
       opacity: 0;
-      transition: opacity 0.9s ease;
+      transition: opacity 1.1s ease;
     }
     .bloom-dock.revealed {
       opacity: 1;
@@ -144,15 +207,26 @@ function showLoader() {
       <div class="lily-s1-title">HEYY! <span>SHREYA</span></div>
     </div>
     <div class="lily-bday-slide" id="lily-slide-2">
-      <div class="lily-s2-title">A LITTLE SURPRISE<br>FOR YOU...</div>
+      <div class="lily-s2-kicker">✦ FOR YOU ✦</div>
+      <div class="lily-s2-title">I MADE THIS FLOWER<br>GARDEN FOR YOU...</div>
     </div>
     <div class="lily-bday-slide" id="lily-slide-3">
       <div class="lily-s3-pill">✦ CELEBRATING YOU ✦</div>
       <div class="lily-s3-hero">HAPPY<br>BIRTHDAY<span class="lily-s3-name">SHREYA!</span></div>
       <div class="lily-s3-sub">MAY YOUR YEAR BLOOM IN SILK &amp; GOLD</div>
     </div>
+    <div class="lily-bday-slide" id="lily-slide-4">
+      <div class="lily-s4-pill">✦ BEFORE IT BLOOMS ✦</div>
+      <div class="lily-s4-title">MOVE AROUND<br>&amp; ENJOY</div>
+      <div class="lily-s4-clue">ZOOM CLOSELY ON ANY DOT TO DISCOVER A SECRET ✨</div>
+    </div>
   `;
   document.body.appendChild(el);
+
+  const whisper = document.createElement('div');
+  whisper.id = 'lily-explore-whisper';
+  whisper.textContent = 'MOVE AROUND · ZOOM ON ANY DOT FOR A SECRET ✨';
+  document.body.appendChild(whisper);
 
   const cvs = document.getElementById('lily-confetti-cvs');
   const ctx = cvs.getContext('2d');
@@ -191,26 +265,24 @@ function showLoader() {
         flip: Math.random() * Math.PI * 2,
         vFlip: 5 + Math.random() * 8,
         drag: 0.982 - Math.random() * 0.012,
-        grav: 190 + Math.random() * 130,
+        grav: 185 + Math.random() * 125,
         swayPhase: Math.random() * Math.PI * 2,
         isPetal: Math.random() < 0.35,
-        alpha: 1.0,
       });
     }
   }
 
   function launchCelebrationConfetti() {
     confettiActive = true;
-    // Dual side cannons + overhead crown shower
-    spawnBurst(cw * 0.12, ch * 0.72, 55, 0.95, 360, 760, -Math.PI * 0.36);
-    spawnBurst(cw * 0.88, ch * 0.72, 55, 0.95, 360, 760, -Math.PI * 0.64);
-    spawnBurst(cw * 0.50, ch * 0.14, 48, Math.PI * 0.9, 120, 380, Math.PI * 0.5);
+    spawnBurst(cw * 0.12, ch * 0.72, 58, 0.95, 360, 760, -Math.PI * 0.36);
+    spawnBurst(cw * 0.88, ch * 0.72, 58, 0.95, 360, 760, -Math.PI * 0.64);
+    spawnBurst(cw * 0.50, ch * 0.14, 52, Math.PI * 0.9, 120, 380, Math.PI * 0.5);
   }
 
   el.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     if (confettiActive) {
-      spawnBurst(e.clientX, e.clientY, 36, Math.PI * 2, 140, 480, 0);
+      spawnBurst(e.clientX, e.clientY, 38, Math.PI * 2, 140, 480, 0);
     }
   });
 
@@ -257,10 +329,11 @@ function showLoader() {
   }
   requestAnimationFrame(tickConfetti);
 
-  // 3-Screen Choreography Timeline
+  // Unhurried 4-Screen Choreography Timeline (~21.2 seconds total)
   const s1 = document.getElementById('lily-slide-1');
   const s2 = document.getElementById('lily-slide-2');
   const s3 = document.getElementById('lily-slide-3');
+  const s4 = document.getElementById('lily-slide-4');
 
   let wasmReady = false;
   let timelineReady = false;
@@ -275,41 +348,67 @@ function showLoader() {
     const dockEl = document.getElementById('dock');
     if (dockEl) dockEl.classList.add('revealed');
     el.style.opacity = '0';
+    const instantBlack = document.getElementById('lily-instant-black');
+    if (instantBlack) {
+      instantBlack.style.opacity = '0';
+      setTimeout(() => instantBlack.remove(), 1300);
+    }
+
+    // Show gentle glass exploration reminder once the lilies bloom, then auto-hide
+    setTimeout(() => {
+      if (whisper) whisper.classList.add('show');
+    }, 1600);
+    setTimeout(() => {
+      if (whisper) {
+        whisper.classList.remove('show');
+        setTimeout(() => whisper.remove(), 1000);
+      }
+    }, 16000);
+
     setTimeout(() => {
       running = false;
       window.removeEventListener('resize', resizeConfetti);
       el.remove();
-      style.remove();
-    }, 980);
+    }, 1300);
   }
 
-  // Screen 1: HEYY! SHREYA (0.12s -> 2.8s)
-  setTimeout(() => { if (s1) s1.classList.add('active'); }, 120);
-  setTimeout(() => { if (s1) { s1.classList.remove('active'); s1.classList.add('exit'); } }, 2150);
+  // Screen 1: HEYY! SHREYA (0.2s -> 4.7s)
+  setTimeout(() => { if (s1) s1.classList.add('active'); }, 200);
+  setTimeout(() => { if (s1) { s1.classList.remove('active'); s1.classList.add('exit'); } }, 3600);
 
-  // Screen 2: A LITTLE SURPRISE FOR YOU... (2.85s -> 5.25s)
-  setTimeout(() => { if (s2) s2.classList.add('active'); }, 2850);
-  setTimeout(() => { if (s2) { s2.classList.remove('active'); s2.classList.add('exit'); } }, 4550);
+  // Screen 2: I MADE THIS FLOWER GARDEN FOR YOU... (4.6s -> 9.7s)
+  setTimeout(() => { if (s2) s2.classList.add('active'); }, 4600);
+  setTimeout(() => { if (s2) { s2.classList.remove('active'); s2.classList.add('exit'); } }, 8600);
 
-  // Screen 3: HAPPY BIRTHDAY SHREYA! + Confetti Burst (5.25s -> 9.0s)
+  // Screen 3: HAPPY BIRTHDAY SHREYA! + Confetti Burst (9.6s -> 16.3s)
   setTimeout(() => {
     if (s3) s3.classList.add('active');
     launchCelebrationConfetti();
-  }, 5250);
+  }, 9600);
 
-  // Gentle secondary confetti sparkle at 6.6s
   setTimeout(() => {
     if (!revealed) {
-      spawnBurst(cw * 0.30, ch * 0.25, 28, Math.PI, 90, 310, Math.PI * 0.5);
-      spawnBurst(cw * 0.70, ch * 0.25, 28, Math.PI, 90, 310, Math.PI * 0.5);
+      spawnBurst(cw * 0.28, ch * 0.24, 30, Math.PI, 90, 310, Math.PI * 0.5);
+      spawnBurst(cw * 0.72, ch * 0.24, 30, Math.PI, 90, 310, Math.PI * 0.5);
     }
-  }, 6600);
+  }, 11600);
 
-  // Finish birthday intro and dissolve into blooming lilies at 9.0s (once Wasm is ready)
+  setTimeout(() => {
+    if (!revealed) {
+      spawnBurst(cw * 0.50, ch * 0.20, 34, Math.PI, 100, 330, Math.PI * 0.5);
+    }
+  }, 13400);
+
+  setTimeout(() => { if (s3) { s3.classList.remove('active'); s3.classList.add('exit'); } }, 15200);
+
+  // Screen 4: MOVE AROUND & ENJOY + ZOOM ON ANY DOT SECRET CLUE (16.2s -> 21.2s)
+  setTimeout(() => { if (s4) s4.classList.add('active'); }, 16200);
+
+  // Dissolve gently into the blooming lilies at 21.2s
   setTimeout(() => {
     timelineReady = true;
     tryRevealLilies();
-  }, 9000);
+  }, 21200);
 
   return {
     step() {},
@@ -1377,7 +1476,7 @@ void main() {
     // A1. Main Above-Water Opaque Dots (Depth Band: 0.0 -> 0.33)
     gl.depthRange(0.0, 0.33);
     gl.disable(gl.BLEND); gl.depthMask(true);
-    gl.uniform1f(U.uReflect, 0.0); gl.uniform1f(U.uIsLine, 0.0); gl.uniform1f(U.uIsKoi, 0.0); gl.uniform1f(U.uSoft, 0.0); gl.uniform1f(U.uIsHair, 0.0); gl.uniform1f(U.uR2Scale, 4.0); gl.uniform1f(U.uEngraveOn, zoom > 2.2 ? 1.0 : 0.0); gl.uniform1f(U.uDensBoost, densBoost);
+    gl.uniform1f(U.uReflect, 0.0); gl.uniform1f(U.uIsLine, 0.0); gl.uniform1f(U.uIsKoi, 0.0); gl.uniform1f(U.uSoft, 0.0); gl.uniform1f(U.uIsHair, 0.0); gl.uniform1f(U.uR2Scale, 4.0); gl.uniform1f(U.uEngraveOn, zoom > 2.2 ? 1.0 : 0.0); if (zoom > 2.0) { const w = document.getElementById('lily-explore-whisper'); if (w && w.classList.contains('show')) { w.classList.remove('show'); setTimeout(() => w.remove(), 950); } } gl.uniform1f(U.uDensBoost, densBoost);
     gl.uniform1f(U.uPtBase, psBase * 1.0); gl.uniform1f(U.uAlpha, 1.0); gl.uniform1f(U.uBias, 0.0);
     gl.bindVertexArray(B.pts.vao); gl.drawArrays(gl.POINTS, 0, Math.floor(B.pts.n * densFrac));
 
