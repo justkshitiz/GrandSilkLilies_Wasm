@@ -9,11 +9,11 @@
 
   // 1. Hardware Tier Detection & Exposed Graphics Settings
   const PRESETS = {
-    lite:     { name: 'Lite',     dpr: 1.00, density: 35,  ps: 3.85, refl: false, glow: true,  hairs: false, maxZoom: 40, f14Sim: false },
-    f14:      { name: 'F14',      dpr: 1.60, density: 100, ps: 3.95, refl: true,  glow: true,  hairs: true,  maxZoom: 60, f14Sim: false },
-    balanced: { name: 'Balanced', dpr: 1.50, density: 67,  ps: 3.85, refl: true,  glow: true,  hairs: true,  maxZoom: 50, f14Sim: false },
-    ultra:    { name: 'Ultra',    dpr: 2.00, density: 100, ps: 3.85, refl: true,  glow: true,  hairs: true,  maxZoom: 50, f14Sim: false },
-    extreme:  { name: 'Extreme',  dpr: 3.00, density: 100, ps: 4.00, refl: true,  glow: true,  hairs: true,  maxZoom: 80, f14Sim: false },
+    lite:     { name: 'Lite',     dpr: 1.50, density: 75,  ps: 4.05, refl: true, glow: false, hairs: false, reflFrac: 0.65, glowFrac: 0.60, maxZoom: 45, f14Sim: false },
+    f14:      { name: 'F14',      dpr: 1.85, density: 100, ps: 3.95, refl: true, glow: false, hairs: false, reflFrac: 0.78, glowFrac: 0.65, maxZoom: 60, f14Sim: false },
+    balanced: { name: 'Balanced', dpr: 1.75, density: 90,  ps: 3.90, refl: true, glow: false, hairs: false, reflFrac: 0.85, glowFrac: 0.72, maxZoom: 50, f14Sim: false },
+    ultra:    { name: 'Ultra',    dpr: 2.00, density: 100, ps: 3.85, refl: true, glow: false, hairs: false, reflFrac: 1.00, glowFrac: 1.00, maxZoom: 50, f14Sim: false },
+    extreme:  { name: 'Extreme',  dpr: 3.00, density: 100, ps: 4.00, refl: true, glow: false, hairs: false, reflFrac: 1.00, glowFrac: 1.00, maxZoom: 80, f14Sim: false },
   };
 
   function detectRecommendedTier(rendererStr) {
@@ -31,7 +31,7 @@
     return 'ultra';
   }
 
-  const STORAGE_KEY = 'lily_gfx_v5';
+  const STORAGE_KEY = 'lily_gfx_v47';
   let recTier = detectRecommendedTier('');
   let gfxState = { ...PRESETS[recTier], tier: recTier, manual: false };
 
@@ -348,8 +348,8 @@
     return { btns, recSpan };
   }
 
-  const dprRow = mkPillRow('Resolution (DPR)', [1.0, 1.5, 1.6, 2.0, 2.5, 3.0], 'dpr', (v) => v + 'x');
-  const densRow = mkPillRow('Petal Density', [35, 42, 50, 67, 100], 'density', (v) => v + '%');
+  const dprRow = mkPillRow('Resolution (DPR)', [1.0, 1.5, 1.75, 1.85, 2.0, 3.0], 'dpr', (v) => v + 'x');
+  const densRow = mkPillRow('Petal Density', [50, 67, 75, 90, 100], 'density', (v) => v + '%');
 
   // Dot Fullness (uPs) slider
   const psWrap = document.createElement('div');
@@ -561,4 +561,19 @@
       }
     });
   };
+
+  // 8. Silent Adaptive FPS Governor (protects auto-detected phones in power-saver/thermal load)
+  let govStep = 0;
+  setInterval(() => {
+    if (gfxState.manual || document.getElementById('lily-loader') || rollingDt.length < 45) return;
+    const avgDt = rollingDt.reduce((a, b) => a + b, 0) / rollingDt.length;
+    if (avgDt > 21.8 && govStep < 2) {
+      govStep++;
+      const nextDpr = Math.max(1.30, +(gfxState.dpr - 0.22).toFixed(2));
+      const nextDens = Math.max(67, gfxState.density - 14);
+      gfxState = { ...gfxState, dpr: nextDpr, density: nextDens, ps: +(gfxState.ps + 0.08).toFixed(2) };
+      notifyGfx();
+      rollingDt.length = 0;
+    }
+  }, 2600);
 })();

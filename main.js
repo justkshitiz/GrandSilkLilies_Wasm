@@ -1,7 +1,7 @@
 window.addEventListener('error', e => {
   document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:12px;z-index:99999;background:#200;color:#fbb;padding:12px;border-radius:8px;white-space:pre-wrap;font:12px monospace">JS ERR: ${e.message}\n${e.filename}:${e.lineno}</pre>`);
 });
-import init, { SceneEngine } from './pkg/lily_wasm.js?v=46';
+import init, { SceneEngine } from './pkg/lily_wasm.js?v=47';
 
 const TAU = Math.PI * 2;
 const SECRET_AY = 0.42;
@@ -1085,7 +1085,7 @@ void main() {
   const FS = `#version 300 es
 precision mediump float;
 uniform sampler2D uNameTex;
-uniform highp float uSoft, uReflect, uIsLine, uIsKoi, uR2Scale, uEngraveOn, uMaliSim;
+uniform highp float uSoft, uReflect, uIsLine, uIsKoi, uR2Scale, uEngraveOn, uMaliSim, uEngraveScale;
 in mediump vec4 vC0;
 in mediump vec4 vC1Size;
 out vec4 fragColor;
@@ -1098,12 +1098,12 @@ void main() {
     if (uSoft > 0.5) {
       float falloff = (1.0 - r2) / (1.0 + r2 * (4.0 + r2 * (8.0 + 10.0 * r2)));
       fragColor = vec4(vC0.rgb, vC0.a * falloff);
-    } else if (uEngraveOn > 0.5 && vC1Size.w > 14.0) {
+    } else if (uEngraveOn > 0.5 && vC1Size.w > (14.0 * uEngraveScale)) {
       vec3 gCol = vC1Size.rgb;
       vec3 baseCol = (vC0.rgb - gCol) * 0.9259259;
       float shade = 1.08 - 0.32 * r2;
       float haloFactor = max(0.0, 1.0 - 1.38 * r2);
-      float engraveFade = smoothstep(14.0, 32.0, vC1Size.w);
+      float engraveFade = smoothstep(14.0 * uEngraveScale, 32.0 * uEngraveScale, vC1Size.w);
       vec3 col = baseCol * shade + gCol * (haloFactor * (1.0 - 0.55 * engraveFade));
       float ink = texture(uNameTex, gl_PointCoord).a;
       float shadow = texture(uNameTex, clamp(gl_PointCoord - vec2(0.011, 0.014), 0.0, 1.0)).a;
@@ -1150,7 +1150,7 @@ void main() {
     'uR', 'uT', 'uZoom', 'uPtBase', 'uAlpha', 'uBias', 'uHair',
     'uPan', 'uTouchNDC', 'uTouchAmt', 'uTouchVel', 'uBloom', 'uTilt', 'uConstAlign',
     'uReflect', 'uIsLine', 'uIsKoi', 'uSoft', 'uIsHair', 'uR2Scale', 'uEngraveOn',
-    'uDensBoost', 'uMaliSim', 'uNameTex',
+    'uDensBoost', 'uMaliSim', 'uEngraveScale', 'uNameTex',
     'uFrameA', 'uBloomB', 'uBloomC', 'uRibFades', 'uHover', 'uTimeWaves', 'uActors',
   ];
   const U = {};
@@ -1216,7 +1216,7 @@ void main() {
 
   let W, H, DPR;
   function getGfx() {
-    return window.__LILY_GFX ? window.__LILY_GFX.get() : { dpr: 2.0, density: 100, ps: 3.85, refl: true, glow: true, hairs: true, maxZoom: 50, manual: false, f14Sim: false };
+    return window.__LILY_GFX ? window.__LILY_GFX.get() : { dpr: 2.0, density: 100, ps: 3.85, refl: true, glow: false, hairs: false, maxZoom: 50, manual: false, f14Sim: false };
   }
   function resize() {
     const g = getGfx();
@@ -1463,7 +1463,10 @@ void main() {
     const zoomScaleJS = zoom <= 2.4 ? zoom : (2.4 * Math.pow(zoom / 2.4, 0.68));
     const gfx = getGfx();
     const densFrac = clamp((gfx.density || 100) / 100, 0.25, 1.0);
-    const densBoost = densFrac < 0.99 ? Math.min(1.48, 1.0 / Math.pow(densFrac, 0.36)) : 1.0;
+    const reflFrac = clamp((gfx.reflFrac || 1.0) * densFrac, 0.25, 1.0);
+    const glowFrac = clamp((gfx.glowFrac || 1.0) * densFrac, 0.25, 1.0);
+    const glowComp = glowFrac < 0.99 ? Math.min(1.55, 1.0 / Math.pow(glowFrac, 0.58)) : 1.0;
+    const densBoost = densFrac < 0.99 ? Math.min(1.62, 1.0 / Math.pow(densFrac, 0.47)) : 1.0;
     const psBase = Math.max(2.6, Math.min(cv.height, cv.width * 1.2) / 900 * gfx.ps) * zoomScaleJS * 8.0;
     const softAlphaDamp = zoom > 2.5 ? clamp(2.5 / zoom, 0.22, 1.0) : 1.0;
 
@@ -1474,6 +1477,7 @@ void main() {
     gl.uniform1f(U.uBloom, bloomVal);
     gl.uniform1f(U.uConstAlign, constAlign);
     gl.uniform1f(U.uMaliSim, gfx.f14Sim ? 1.0 : 0.0);
+    gl.uniform1f(U.uEngraveScale, clamp(DPR / 2.25, 0.62, 1.0));
     gl.uniform4f(U.uFrameA, openT, grandT, f, 1.0 / asp);
     gl.uniform4f(
       U.uBloomB,
@@ -1532,8 +1536,9 @@ void main() {
       gl.depthRange(0.68, 1.0);
       gl.uniform1f(U.uDensBoost, densBoost);
       gl.uniform1f(U.uReflect, 1.0); gl.uniform1f(U.uIsKoi, 0.0);
-      gl.uniform1f(U.uPtBase, psBase * 1.12);
-      gl.bindVertexArray(B.reflPts.vao); gl.drawArrays(gl.POINTS, 0, Math.floor(B.reflPts.n * densFrac));
+      const reflSizeBoost = reflFrac < densFrac ? Math.min(1.28, Math.sqrt(densFrac / reflFrac)) : 1.0;
+      gl.uniform1f(U.uPtBase, psBase * 1.12 * reflSizeBoost);
+      gl.bindVertexArray(B.reflPts.vao); gl.drawArrays(gl.POINTS, 0, Math.floor(B.reflPts.n * reflFrac));
     }
 
     // BLENDED PASSES
@@ -1607,8 +1612,8 @@ void main() {
       gl.uniform1f(U.uDensBoost, densBoost);
       gl.uniform1f(U.uIsLine, -1.0); gl.uniform1f(U.uSoft, 1.0); gl.uniform1f(U.uR2Scale, 8.6505);
       gl.uniform1f(U.uPtBase, psBase * 2.35 * 0.68);
-      gl.uniform1f(U.uAlpha, (0.055 + 0.025 * bloomVal) * 2.75 * softAlphaDamp); gl.uniform1f(U.uBias, 0.002);
-      gl.bindVertexArray(B.glow.vao); gl.drawArrays(gl.POINTS, 0, Math.floor(B.glow.n * densFrac));
+      gl.uniform1f(U.uAlpha, (0.055 + 0.025 * bloomVal) * 2.75 * softAlphaDamp * glowComp); gl.uniform1f(U.uBias, 0.002);
+      gl.bindVertexArray(B.glow.vao); gl.drawArrays(gl.POINTS, 0, Math.floor(B.glow.n * glowFrac));
       gl.uniform1f(U.uDensBoost, 1.0);
     }
 
