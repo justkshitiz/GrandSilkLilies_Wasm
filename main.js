@@ -1,7 +1,7 @@
 window.addEventListener('error', e => {
   document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:12px;z-index:99999;background:#200;color:#fbb;padding:12px;border-radius:8px;white-space:pre-wrap;font:12px monospace">JS ERR: ${e.message}\n${e.filename}:${e.lineno}</pre>`);
 });
-import init, { SceneEngine } from './pkg/lily_wasm.js?v=45';
+import init, { SceneEngine } from './pkg/lily_wasm.js?v=46';
 
 const TAU = Math.PI * 2;
 const SECRET_AY = 0.42;
@@ -29,7 +29,8 @@ function showLoader() {
       background: #000000;
       overflow: hidden;
       opacity: 1;
-      transition: opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
       user-select: none; -webkit-user-select: none;
     }
     #lily-confetti-cvs {
@@ -37,6 +38,7 @@ function showLoader() {
       width: 100%; height: 100%;
       pointer-events: none;
       z-index: 1;
+      will-change: contents;
     }
     .lily-bday-slide {
       position: absolute;
@@ -49,35 +51,32 @@ function showLoader() {
       text-align: center;
       padding: 28px;
       opacity: 0;
-      transform: translateY(16px) scale(0.96);
-      filter: blur(5px);
+      transform: translate3d(0, 14px, 0) scale(0.97);
+      will-change: opacity, transform;
       transition:
-        opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 1.3s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
     .lily-bday-slide.active {
       opacity: 1;
-      transform: translateY(0px) scale(1);
-      filter: blur(0px);
+      transform: translate3d(0, 0, 0) scale(1);
     }
     .lily-bday-slide.exit {
       opacity: 0;
-      transform: translateY(-14px) scale(1.02);
-      filter: blur(5px);
+      transform: translate3d(0, -12px, 0) scale(1.015);
     }
     .lily-s1-title {
       font: 900 clamp(34px, 9.2vw, 68px)/1.06 'Archivo Black', 'Arial Black', Impact, sans-serif;
       color: #ffffff;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      text-shadow: 0 0 28px rgba(255, 77, 141, 0.35);
+      text-shadow: 0 0 24px rgba(255, 77, 141, 0.35);
     }
     .lily-s1-title span {
       display: inline-block;
       color: #ff6fa5;
-      text-shadow: 0 0 32px rgba(255, 77, 141, 0.65);
+      text-shadow: 0 0 28px rgba(255, 77, 141, 0.65);
     }
     .lily-s2-kicker {
       font: 900 clamp(10px, 2.5vw, 12px)/1 'Archivo Black', 'Arial Black', sans-serif;
@@ -92,7 +91,6 @@ function showLoader() {
       letter-spacing: 0.04em;
       text-transform: uppercase;
       max-width: 17ch;
-      text-shadow: 0 0 26px rgba(255, 214, 165, 0.28);
     }
     .lily-s3-pill {
       display: inline-block;
@@ -114,8 +112,7 @@ function showLoader() {
       text-transform: uppercase;
       text-shadow:
         4px 4px 0px #ff4d8d,
-        8px 8px 0px rgba(255, 209, 102, 0.42),
-        0 0 42px rgba(255, 77, 141, 0.45);
+        8px 8px 0px rgba(255, 209, 102, 0.42);
     }
     .lily-s3-name {
       display: block;
@@ -123,8 +120,7 @@ function showLoader() {
       color: #ffd166;
       text-shadow:
         4px 4px 0px #ff4d8d,
-        8px 8px 0px #000000,
-        0 0 44px rgba(255, 209, 102, 0.65);
+        8px 8px 0px #000000;
     }
     .lily-s3-sub {
       margin-top: 20px;
@@ -159,39 +155,38 @@ function showLoader() {
       letter-spacing: 0.1em;
       text-transform: uppercase;
       max-width: 26ch;
-      text-shadow: 0 0 20px rgba(255, 77, 141, 0.45);
     }
     #lily-explore-whisper {
       position: fixed;
       top: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(-8px);
+      transform: translate3d(-50%, -8px, 0);
       z-index: 25;
       width: max-content;
       max-width: 90vw;
       padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(10, 14, 22, 0.66);
-      border: 1px solid rgba(255, 209, 102, 0.32);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: rgba(255, 246, 238, 0.92);
+      background: rgba(10, 14, 22, 0.82);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      color: rgba(255, 246, 238, 0.94);
       font: 700 10.5px/1.3 'Archivo Black', -apple-system, sans-serif;
       letter-spacing: 0.09em;
       text-transform: uppercase;
       text-align: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
       opacity: 0;
+      will-change: opacity, transform;
       pointer-events: none;
-      transition: opacity 0.9s ease, transform 0.9s ease;
+      transition: opacity 0.85s ease, transform 0.85s ease;
     }
     #lily-explore-whisper.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0px);
+      transform: translate3d(-50%, 0, 0);
     }
     .bloom-dock {
       opacity: 0;
-      transition: opacity 1.1s ease;
+      will-change: opacity;
+      transition: opacity 1.05s ease;
     }
     .bloom-dock.revealed {
       opacity: 1;
@@ -229,11 +224,13 @@ function showLoader() {
   document.body.appendChild(whisper);
 
   const cvs = document.getElementById('lily-confetti-cvs');
-  const ctx = cvs.getContext('2d');
+  const ctx = cvs.getContext('2d', { alpha: true, desynchronized: true });
   let cw = 0, ch = 0, cdpr = 1;
+
   function resizeConfetti() {
     if (!cvs) return;
-    cdpr = Math.min(2, window.devicePixelRatio || 1);
+    // Cap DPR at 1.5 so entry-level GPUs never stall on 2D overlay fill-rate
+    cdpr = Math.min(1.5, window.devicePixelRatio || 1);
     cw = window.innerWidth;
     ch = window.innerHeight;
     cvs.width = Math.round(cw * cdpr);
@@ -243,46 +240,82 @@ function showLoader() {
   resizeConfetti();
   window.addEventListener('resize', resizeConfetti, { passive: true });
 
-  // Physics-based silk & gold confetti system
+  // Pre-allocated fixed particle pool (0 GC allocations during confetti bursts)
   const CONFETTI_COLORS = ['#ff4d8d', '#ffd166', '#ffffff', '#ff85b3', '#39d353', '#c084fc', '#fde68a'];
-  const particles = [];
+  const POOL_SIZE = 160;
+  const pool = new Array(POOL_SIZE);
+  for (let i = 0; i < POOL_SIZE; i++) {
+    pool[i] = {
+      active: false,
+      x: 0, y: 0, vx: 0, vy: 0,
+      w: 8, h: 5,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      rot: 0, vRot: 0,
+      flip: 0, vFlip: 0,
+      drag: 0.98, grav: 220,
+      swayPhase: 0,
+      isPetal: (i % 3) === 0,
+    };
+  }
+
+  let activeCount = 0;
+  let confettiWarmed = false;
   let confettiActive = false;
+  let needsClear = false;
+
+  // Warm up 2D canvas & rasterizer in the background while "HEYY! SHREYA" is visible
+  function warmUpConfettiEngine() {
+    if (confettiWarmed || !ctx) return;
+    confettiWarmed = true;
+    ctx.globalAlpha = 0.01;
+    ctx.fillStyle = '#ff4d8d';
+    ctx.fillRect(-20, -20, 8, 5);
+    ctx.beginPath();
+    ctx.ellipse(-20, -20, 5, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1.0;
+    ctx.clearRect(0, 0, cw, ch);
+  }
 
   function spawnBurst(originX, originY, count, spreadRad, speedMin, speedMax, centerAngle) {
-    for (let i = 0; i < count; i++) {
+    let spawned = 0;
+    for (let i = 0; i < POOL_SIZE && spawned < count; i++) {
+      const p = pool[i];
+      if (p.active) continue;
       const ang = centerAngle + (Math.random() - 0.5) * spreadRad;
       const spd = speedMin + Math.random() * (speedMax - speedMin);
-      particles.push({
-        x: originX,
-        y: originY,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        w: 6 + Math.random() * 7,
-        h: 4 + Math.random() * 5,
-        color: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
-        rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 11,
-        flip: Math.random() * Math.PI * 2,
-        vFlip: 5 + Math.random() * 8,
-        drag: 0.982 - Math.random() * 0.012,
-        grav: 185 + Math.random() * 125,
-        swayPhase: Math.random() * Math.PI * 2,
-        isPetal: Math.random() < 0.35,
-      });
+      p.active = true;
+      p.x = originX;
+      p.y = originY;
+      p.vx = Math.cos(ang) * spd;
+      p.vy = Math.sin(ang) * spd;
+      p.w = 6 + Math.random() * 6.5;
+      p.h = 4 + Math.random() * 4.5;
+      p.color = CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0];
+      p.rot = Math.random() * Math.PI * 2;
+      p.vRot = (Math.random() - 0.5) * 10;
+      p.flip = Math.random() * Math.PI * 2;
+      p.vFlip = 5 + Math.random() * 7;
+      p.drag = 0.982 - Math.random() * 0.01;
+      p.grav = 185 + Math.random() * 120;
+      p.swayPhase = Math.random() * Math.PI * 2;
+      p.isPetal = Math.random() < 0.35;
+      spawned++;
+      activeCount++;
     }
   }
 
   function launchCelebrationConfetti() {
     confettiActive = true;
-    spawnBurst(cw * 0.12, ch * 0.72, 58, 0.95, 360, 760, -Math.PI * 0.36);
-    spawnBurst(cw * 0.88, ch * 0.72, 58, 0.95, 360, 760, -Math.PI * 0.64);
-    spawnBurst(cw * 0.50, ch * 0.14, 52, Math.PI * 0.9, 120, 380, Math.PI * 0.5);
+    spawnBurst(cw * 0.12, ch * 0.72, 46, 0.95, 350, 740, -Math.PI * 0.36);
+    spawnBurst(cw * 0.88, ch * 0.72, 46, 0.95, 350, 740, -Math.PI * 0.64);
+    spawnBurst(cw * 0.50, ch * 0.14, 42, Math.PI * 0.9, 120, 360, Math.PI * 0.5);
   }
 
   el.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     if (confettiActive) {
-      spawnBurst(e.clientX, e.clientY, 38, Math.PI * 2, 140, 480, 0);
+      spawnBurst(e.clientX, e.clientY, 28, Math.PI * 2, 140, 460, 0);
     }
   });
 
@@ -293,28 +326,36 @@ function showLoader() {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastCts) * 0.001));
     lastCts = now;
 
-    if (particles.length > 0) {
+    if (activeCount > 0 || needsClear) {
+      ctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
       ctx.clearRect(0, 0, cw, ch);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.vx *= Math.pow(p.drag, dt * 60);
-        p.vy = p.vy * Math.pow(p.drag, dt * 60) + p.grav * dt;
+      needsClear = activeCount > 0;
+
+      const damp = Math.pow(0.98, dt * 60);
+      for (let i = 0; i < POOL_SIZE; i++) {
+        const p = pool[i];
+        if (!p.active) continue;
+
+        p.vx *= damp;
+        p.vy = p.vy * damp + p.grav * dt;
         p.swayPhase += dt * 4.5;
-        p.x += (p.vx + Math.sin(p.swayPhase) * 28) * dt;
+        p.x += (p.vx + Math.sin(p.swayPhase) * 26) * dt;
         p.y += p.vy * dt;
         p.rot += p.vRot * dt;
         p.flip += p.vFlip * dt;
 
-        if (p.y > ch + 30) {
-          particles.splice(i, 1);
+        if (p.y > ch + 28) {
+          p.active = false;
+          activeCount--;
           continue;
         }
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.scale(1, Math.max(0.18, Math.abs(Math.cos(p.flip))));
+        const c = Math.cos(p.rot) * cdpr;
+        const s = Math.sin(p.rot) * cdpr;
+        const sy = Math.max(0.18, Math.abs(Math.cos(p.flip)));
+        ctx.setTransform(c, s, -s * sy, c * sy, p.x * cdpr, p.y * cdpr);
         ctx.fillStyle = p.color;
+
         if (p.isPetal) {
           ctx.beginPath();
           ctx.ellipse(0, 0, p.w * 0.65, p.h * 0.55, 0, 0, Math.PI * 2);
@@ -322,7 +363,6 @@ function showLoader() {
         } else {
           ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
         }
-        ctx.restore();
       }
     }
     requestAnimationFrame(tickConfetti);
@@ -351,17 +391,16 @@ function showLoader() {
     const instantBlack = document.getElementById('lily-instant-black');
     if (instantBlack) {
       instantBlack.style.opacity = '0';
-      setTimeout(() => instantBlack.remove(), 1300);
+      setTimeout(() => instantBlack.remove(), 1200);
     }
 
-    // Show gentle glass exploration reminder once the lilies bloom, then auto-hide
     setTimeout(() => {
       if (whisper) whisper.classList.add('show');
     }, 1600);
     setTimeout(() => {
       if (whisper) {
         whisper.classList.remove('show');
-        setTimeout(() => whisper.remove(), 1000);
+        setTimeout(() => whisper.remove(), 950);
       }
     }, 16000);
 
@@ -369,18 +408,19 @@ function showLoader() {
       running = false;
       window.removeEventListener('resize', resizeConfetti);
       el.remove();
-    }, 1300);
+    }, 1200);
   }
 
-  // Screen 1: HEYY! SHREYA (0.2s -> 4.7s)
+  // Screen 1: HEYY! SHREYA (0.2s -> 4.7s) + background confetti pre-warm at 0.55s
   setTimeout(() => { if (s1) s1.classList.add('active'); }, 200);
+  setTimeout(warmUpConfettiEngine, 550);
   setTimeout(() => { if (s1) { s1.classList.remove('active'); s1.classList.add('exit'); } }, 3600);
 
   // Screen 2: I MADE THIS FLOWER GARDEN FOR YOU... (4.6s -> 9.7s)
   setTimeout(() => { if (s2) s2.classList.add('active'); }, 4600);
   setTimeout(() => { if (s2) { s2.classList.remove('active'); s2.classList.add('exit'); } }, 8600);
 
-  // Screen 3: HAPPY BIRTHDAY SHREYA! + Confetti Burst (9.6s -> 16.3s)
+  // Screen 3: HAPPY BIRTHDAY SHREYA! + Instant Pre-Warmed Confetti Burst (9.6s -> 16.3s)
   setTimeout(() => {
     if (s3) s3.classList.add('active');
     launchCelebrationConfetti();
@@ -388,14 +428,14 @@ function showLoader() {
 
   setTimeout(() => {
     if (!revealed) {
-      spawnBurst(cw * 0.28, ch * 0.24, 30, Math.PI, 90, 310, Math.PI * 0.5);
-      spawnBurst(cw * 0.72, ch * 0.24, 30, Math.PI, 90, 310, Math.PI * 0.5);
+      spawnBurst(cw * 0.28, ch * 0.24, 24, Math.PI, 90, 300, Math.PI * 0.5);
+      spawnBurst(cw * 0.72, ch * 0.24, 24, Math.PI, 90, 300, Math.PI * 0.5);
     }
   }, 11600);
 
   setTimeout(() => {
     if (!revealed) {
-      spawnBurst(cw * 0.50, ch * 0.20, 34, Math.PI, 100, 330, Math.PI * 0.5);
+      spawnBurst(cw * 0.50, ch * 0.20, 28, Math.PI, 100, 320, Math.PI * 0.5);
     }
   }, 13400);
 
