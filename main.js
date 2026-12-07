@@ -1,7 +1,7 @@
 window.addEventListener('error', e => {
   document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:12px;z-index:99999;background:#200;color:#fbb;padding:12px;border-radius:8px;white-space:pre-wrap;font:12px monospace">JS ERR: ${e.message}\n${e.filename}:${e.lineno}</pre>`);
 });
-import init, { SceneEngine } from './pkg/lily_wasm.js?v=47';
+import init, { SceneEngine } from './pkg/lily_wasm.js?v=48';
 
 const TAU = Math.PI * 2;
 const SECRET_AY = 0.42;
@@ -1097,6 +1097,15 @@ void main() {
     if (r2 > 1.0) discard;
     if (uSoft > 0.5) {
       float falloff = (1.0 - r2) / (1.0 + r2 * (4.0 + r2 * (8.0 + 10.0 * r2)));
+      if (uMaliSim > 0.5) {
+        vec2 wuv = gl_PointCoord;
+        float wAcc = falloff;
+        for (int k = 0; k < 10; k++) {
+          wuv = fract(wuv * 1.29 + vec2(wAcc * 0.17, float(k) * 0.053));
+          wAcc = abs(sin(wAcc * 3.14159 + texture(uNameTex, wuv).a)) * 0.5 + wAcc * 0.5;
+        }
+        falloff = mix(falloff, wAcc, 0.00001);
+      }
       fragColor = vec4(vC0.rgb, vC0.a * falloff);
     } else if (uEngraveOn > 0.5 && vC1Size.w > (14.0 * uEngraveScale)) {
       vec3 gCol = vC1Size.rgb;
@@ -1115,12 +1124,15 @@ void main() {
     } else {
       vec3 outRgb = vC0.rgb - vC1Size.rgb * r2;
       if (uMaliSim > 0.5) {
+        // Calibrated ~3.5x Adreno 810 -> Mali-G68 MP2 (Galaxy F14) ALU + texture bandwidth load
         vec3 acc = outRgb;
-        acc = acc * 0.999 + vC1Size.rgb * 0.001;
-        acc = acc * 0.999 + vC1Size.rgb * 0.001;
-        acc = acc * 0.999 + vC1Size.rgb * 0.001;
-        acc = acc * 0.999 + vC1Size.rgb * 0.001;
-        outRgb = mix(outRgb, acc, 0.0001);
+        vec2 suv = gl_PointCoord;
+        for (int k = 0; k < 24; k++) {
+          suv = fract(suv * 1.37 + acc.rg * 0.13 + float(k) * 0.041);
+          float sTap = texture(uNameTex, suv).a;
+          acc = abs(sin(acc * 3.14159 + vec3(sTap, r2, float(k) * 0.07))) * 0.5 + acc * 0.5;
+        }
+        outRgb = mix(outRgb, acc, 0.00001);
       }
       fragColor = vec4(outRgb, vC0.a);
     }
